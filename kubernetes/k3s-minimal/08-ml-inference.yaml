@@ -1,0 +1,145 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-inference
+  namespace: fog-system
+  labels:
+    app: ml-inference
+    tier: ml
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: ml-inference
+  template:
+    metadata:
+      labels:
+        app: ml-inference
+        tier: ml
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5002"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: default
+      restartPolicy: Always
+      
+      # Security context for the pod
+      securityContext:
+        runAsNonRoot: false
+        fsGroup: 1000
+      
+      containers:
+      - name: ml-inference
+        image: fog-ml-inference:latest
+        imagePullPolicy: IfNotPresent
+        
+        # Port configuration
+        ports:
+        - name: http
+          containerPort: 5002
+          protocol: TCP
+        
+        # Environment variables from ConfigMap
+        envFrom:
+        - configMapRef:
+            name: ml-inference-config
+        - secretRef:
+            name: aws-credentials
+            optional: true
+        
+        # Additional environment variables
+        env:
+        - name: FLASK_APP
+          value: app.py
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        - name: LOG_LEVEL
+          value: INFO
+        
+        # Resource requests and limits
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "300m"
+          limits:
+            memory: "4Gi"
+            cpu: "1000m"
+        
+        # Volume mounts for logs (models are in Docker image)
+        volumeMounts:
+        - name: logs-volume
+          mountPath: /var/log/fog
+        
+        # Liveness probe - checks if pod is running
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        
+        # Readiness probe - checks if pod is ready to accept traffic
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 2
+        
+        # Startup probe - gives pod time to initialize
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 0
+          periodSeconds: 10
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 30
+      
+      # Volumes for logs (models are baked into Docker image)
+      volumes:
+      - name: logs-volume
+        emptyDir:
+          sizeLimit: 500Mi
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ml-inference
+  namespace: fog-system
+  labels:
+    app: ml-inference
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  ports:
+  - name: http
+    port: 5002
+    targetPort: http
+    protocol: TCP
+  selector:
+    app: ml-inference
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ml-inference
+  namespace: fog-system

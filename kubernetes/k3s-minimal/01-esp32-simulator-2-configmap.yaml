@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: esp32-simulator-2-config
+  namespace: fog-system
+data:
+  MQTT_BROKER_HOST: mosquitto
+  MQTT_BROKER_PORT: "1883"
+  CLIENT_ID: load-simulator
+  DEVICE_ID: esp32-2
+  TOPIC_LOAD_POWER: sensors/esp32-2/load_power
+  PUBLISH_INTERVAL: "60"

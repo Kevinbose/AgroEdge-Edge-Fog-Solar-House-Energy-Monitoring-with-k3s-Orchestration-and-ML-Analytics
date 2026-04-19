@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: esp32-simulator-2
+  namespace: fog-system
+  labels:
+    app: esp32-simulator-2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: esp32-simulator-2
+  template:
+    metadata:
+      labels:
+        app: esp32-simulator-2
+    spec:
+      containers:
+      - name: esp32-simulator-2
+        image: fog-esp32-simulator-2:latest
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: esp32-simulator-2-config
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
+      restartPolicy: Always

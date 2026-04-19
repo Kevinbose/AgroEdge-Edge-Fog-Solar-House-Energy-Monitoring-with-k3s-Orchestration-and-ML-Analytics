@@ -1,0 +1,3 @@
+# FOG-FINAL: Edge-to-Cloud Smart Energy Monitoring & Analytics Platform
+
+A full-stack, production-grade platform for real-time energy monitoring, anomaly detection, forecasting, and analytics across edge (ESP32), fog (microservices), and cloud (AWS) layers. Features ESP32 hardware/simulators, modular Python microservices, stateless ML, AWS integration, Athena+QuickSight analytics, and Kubernetes-native deployment.

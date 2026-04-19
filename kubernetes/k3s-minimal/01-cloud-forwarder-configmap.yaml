@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloud-forwarder-config
+  namespace: fog-system
+data:
+  AWS_REGION: ap-south-1
+  S3_BUCKET_NAME: fog-goated-ani
+  S3_PREFIX: raw
+  S3_BATCH_SIZE: "1"
+  S3_FLUSH_INTERVAL_SECONDS: "60"
+  AWS_IOT_ENDPOINT: a2i2can38qdenj-ats.iot.ap-south-1.amazonaws.com
+  AWS_IOT_TOPIC: fog/sensors/data
+  AWS_IOT_CERT_PATH: /certs/device.pem.crt
+  AWS_IOT_KEY_PATH: /certs/private.pem.key
+  AWS_IOT_CA_PATH: /certs/AmazonRootCA1.pem
+  ENABLE_S3: "true"
+  ENABLE_IOT_CORE: "true"
+  ENABLE_LOCAL_LOG: "true"
+  OUTPUT_DIR: /tmp/fog_data/cloud-forwarder
+  OUTPUT_FILE: cloud_data.jsonl
+  # DynamoDB Configuration (feature-flagged, ENABLED for verification)
+  ENABLE_DYNAMODB: "true"
+  DDB_TABLE_NAME: fog-ml-predictions
+  DDB_WRITE_TIMEOUT_MS: "500"
+  DDB_MAX_RETRIES: "2"

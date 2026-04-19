@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: preprocessor-config
+  namespace: fog-system
+data:
+  AWS_REGION: ap-south-1
+  ENABLE_DYNAMODB: "false"
+  ML_INFERENCE_URL: http://ml-inference:5002/predict

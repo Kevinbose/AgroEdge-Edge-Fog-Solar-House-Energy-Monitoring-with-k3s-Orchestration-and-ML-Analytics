@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: fog-system
+
+resources:
+  - 00-namespace.yaml
+  - 01-data-collector-configmap.yaml
+  - 01-preprocessor-configmap.yaml
+  - 01-cloud-forwarder-configmap.yaml
+  - 01-ml-inference-configmap.yaml
+  - 01-mosquitto-configmap.yaml
+  - 02-mosquitto.yaml
+  - 03-data-collector.yaml
+  - 04-preprocessor.yaml
+  - 05-cloud-forwarder.yaml
+  - 08-ml-inference.yaml
+
+# k3s deployment: 6 pods (hardware ESP32 publishers)
+# - mosquitto (MQTT broker)
+# - data-collector (sensor data ingestion)
+# - preprocessor (data normalization)
+# - cloud-forwarder (AWS integration)
+# - ml-inference (fog analytics)

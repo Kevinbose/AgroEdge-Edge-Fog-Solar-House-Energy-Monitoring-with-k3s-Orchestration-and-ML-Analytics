@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-forwarder
+  namespace: fog-system
+  labels:
+    app: cloud-forwarder
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloud-forwarder
+  template:
+    metadata:
+      labels:
+        app: cloud-forwarder
+    spec:
+      containers:
+      - name: cloud-forwarder
+        image: fog-cloud-forwarder:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5004
+          name: http
+        envFrom:
+        - configMapRef:
+            name: cloud-forwarder-config
+        - secretRef:
+            name: aws-credentials
+            optional: true
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5004
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5004
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - name: tmp-data
+          mountPath: /tmp/fog_data
+        - name: iot-certs
+          mountPath: /certs
+          readOnly: true
+      volumes:
+      - name: tmp-data
+        emptyDir: {}
+      - name: iot-certs
+        secret:
+          secretName: iot-certs
+          optional: true
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloud-forwarder
+  namespace: fog-system
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5004
+    targetPort: 5004
+    protocol: TCP
+  selector:
+    app: cloud-forwarder

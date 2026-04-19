@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: esp32-simulator-1-config
+  namespace: fog-system
+data:
+  MQTT_BROKER_HOST: mosquitto
+  MQTT_BROKER_PORT: "1883"
+  CLIENT_ID: pv-simulator
+  DEVICE_ID: esp32-1
+  TOPIC_PV_POWER: sensors/esp32-1/pv_power
+  PUBLISH_INTERVAL: "60"

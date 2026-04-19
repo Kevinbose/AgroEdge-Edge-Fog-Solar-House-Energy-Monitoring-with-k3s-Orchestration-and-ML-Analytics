@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ml-inference-config
+  namespace: fog-system
+data:
+  # MQTT Configuration
+  MQTT_BROKER_HOST: mosquitto
+  MQTT_BROKER_PORT: "1883"
+  
+  # ML Service Configuration
+  MODEL_DIR: /app/models
+  SEQUENCE_WINDOW_SIZE: "30"
+  
+  # Alert Configuration
+  ALERT_MANAGER_URL: http://alert-manager:5003/alert
+  
+  # Prediction Forwarding Configuration (feature-flagged, ENABLED for cloud storage)
+  ENABLE_PREDICTION_FORWARDING: "true"
+  PREDICTION_FORWARDER_URL: http://cloud-forwarder:5004/forward/prediction
+  PREDICTION_FORWARDER_TIMEOUT_SECONDS: "3.0"
+  
+  # Anomaly Detection Thresholds
+  # - "auto" uses calibrated thresholds from *_anomaly_meta.pkl
+  # - numeric values override calibration
+  SOLAR_ANOMALY_THRESHOLD: "auto"
+  LOAD_ANOMALY_THRESHOLD: "auto"
+  
+  # Power Prediction Limits and Parameters
+  PREDICTED_POWER_LIMIT: "2600"
+  FORECAST_HORIZON: "15,30"
+  
+  # AWS Configuration (optional)
+  AWS_REGION: ap-south-1
+  ENABLE_LAMBDA: "false"
+  ENABLE_SAGEMAKER: "false"
+  
+  # Isolation Forest Parameters (for anomaly detection)
+  ISOLATION_WINDOW_SIZE: "120"
+  ISOLATION_WARMUP_SAMPLES: "24"
+  ISOLATION_RETRAIN_INTERVAL: "8"
